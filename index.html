@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PikaSurf GX — The Browser Reimagined</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #f5c400;
+    --yellow-bright: #ffe033;
+    --yellow-dim: #c49b00;
+    --black: #0a0a0a;
+    --black2: #111111;
+    --black3: #181818;
+    --black4: #222222;
+    --white: #f0f0f0;
+    --white-dim: #aaaaaa;
+    --border: rgba(245, 196, 0, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--yellow);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--yellow);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.18s ease;
+    opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 20px;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo .bolt {
+    width: 32px; height: 32px;
+    background: var(--yellow);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    animation: pulse-logo 3s ease-in-out infinite;
+  }
+  @keyframes pulse-logo {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 196, 0, 0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(245, 196, 0, 0); }
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 32px;
+    list-style: none;
+    font-size: 14px; font-weight: 500;
+  }
+  .nav-links a {
+    color: var(--white-dim); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--yellow); }
+
+  .nav-cta {
+    background: var(--yellow);
+    color: var(--black) !important;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-weight: 600 !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 24px rgba(245, 196, 0, 0.35) !important;
+    color: var(--black) !important;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(245,196,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,196,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 20%, transparent 80%);
+    animation: grid-drift 20s linear infinite;
+  }
+  @keyframes grid-drift {
+    0% { background-position: 0 0; }
+    100% { background-position: 60px 60px; }
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(245,196,0,0.12) 0%, transparent 65%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: glow-breathe 4s ease-in-out infinite;
+  }
+  @keyframes glow-breathe {
+    0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,196,0,0.1);
+    border: 1px solid rgba(245,196,0,0.3);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 13px; font-weight: 500;
+    color: var(--yellow);
+    margin-bottom: 32px;
+    animation: fade-up 0.8s ease both;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--yellow);
+    border-radius: 50%;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 8vw, 100px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    margin-bottom: 28px;
+    animation: fade-up 0.8s 0.1s ease both;
+  }
+  h1 .yellow { color: var(--yellow); }
+  h1 .outline {
+    -webkit-text-stroke: 2px var(--white);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--white-dim);
+    max-width: 520px;
+    line-height: 1.65;
+    margin-bottom: 48px;
+    animation: fade-up 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 16px;
+    flex-wrap: wrap; justify-content: center;
+    animation: fade-up 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 15px;
+    padding: 16px 32px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    position: relative; overflow: hidden;
+    border: none; cursor: none;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(245,196,0,0.4); }
+  .btn-primary:hover::before { opacity: 1; }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent;
+    color: var(--white-dim);
+    font-size: 15px;
+    padding: 16px 24px;
+    border-radius: 12px;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: all 0.25s;
+    cursor: none;
+  }
+  .btn-secondary:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  .hero-stat-row {
+    display: flex; align-items: center; gap: 40px;
+    margin-top: 64px;
+    animation: fade-up 0.8s 0.4s ease both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--yellow);
+  }
+  .hero-stat .lbl {
+    font-size: 12px; color: var(--white-dim);
+    margin-top: 2px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .hero-stat-divider {
+    width: 1px; height: 40px;
+    background: var(--border);
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── BROWSER MOCKUP ── */
+  .mockup-wrap {
+    position: relative;
+    width: 100%; max-width: 1000px;
+    margin: 80px auto 0;
+    animation: fade-up 1s 0.5s ease both;
+  }
+
+  .mockup-glow-edge {
+    position: absolute;
+    bottom: -40px; left: 50%; transform: translateX(-50%);
+    width: 70%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+    filter: blur(4px);
+  }
+
+  .browser-mock {
+    background: var(--black3);
+    border: 1px solid rgba(245,196,0,0.2);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+    transform: perspective(1200px) rotateX(4deg);
+    transition: transform 0.4s ease;
+  }
+  .browser-mock:hover { transform: perspective(1200px) rotateX(0deg); }
+
+  .mock-titlebar {
+    background: var(--black4);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .mock-dots { display: flex; gap: 6px; }
+  .mock-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+  }
+  .mock-dot.r { background: #ff5f57; }
+  .mock-dot.y { background: #febc2e; }
+  .mock-dot.g { background: #28c840; }
+
+  .mock-tabs {
+    display: flex; align-items: center; gap: 4px;
+    margin-left: 16px; flex: 1;
+  }
+  .mock-tab {
+    background: rgba(245,196,0,0.12);
+    border: 1px solid rgba(245,196,0,0.2);
+    border-radius: 6px 6px 0 0;
+    padding: 6px 14px;
+    font-size: 12px;
+    display: flex; align-items: center; gap: 6px;
+    color: var(--white-dim);
+  }
+  .mock-tab.active { background: var(--black3); border-color: rgba(245,196,0,0.3); color: var(--white); }
+  .mock-tab-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--yellow); }
+
+  .mock-urlbar {
+    background: var(--black);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mock-nav-btns { display: flex; gap: 6px; }
+  .mock-nav-btn {
+    width: 26px; height: 26px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--white-dim);
+  }
+  .mock-url-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(245,196,0,0.15);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    color: var(--white-dim);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .mock-url-lock { color: var(--yellow); font-size: 11px; }
+
+  .mock-content {
+    height: 360px;
+    background: linear-gradient(135deg, var(--black2) 0%, var(--black3) 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .mock-content-inner {
+    text-align: center;
+    z-index: 2; position: relative;
+  }
+  .mock-greeting {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px; font-weight: 800;
+    color: var(--yellow);
+    margin-bottom: 4px;
+  }
+  .mock-date { font-size: 13px; color: var(--white-dim); margin-bottom: 24px; }
+  .mock-search {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(245,196,0,0.2);
+    border-radius: 100px;
+    padding: 14px 24px;
+    width: 360px;
+    color: var(--white-dim);
+    font-size: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mock-bg-geo {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(245,196,0,0.02) 40px,
+      rgba(245,196,0,0.02) 41px
+    );
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 120px 48px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1px;
+    background: var(--yellow);
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+  .section-desc {
+    color: var(--white-dim);
+    font-size: 17px; line-height: 1.7;
+    max-width: 480px;
+  }
+
+  /* ── FEATURES ── */
+  #features { background: var(--black); }
+  .features-header {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; margin-bottom: 80px;
+  }
+  .features-header .section-desc { max-width: 560px; }
+
+  .features-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .feat-card {
+    background: var(--black2);
+    padding: 40px 36px;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feat-card::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+  .feat-card:hover { background: var(--black3); }
+  .feat-card:hover::after { transform: scaleX(1); }
+
+  .feat-icon {
+    width: 48px; height: 48px;
+    background: rgba(245,196,0,0.1);
+    border: 1px solid rgba(245,196,0,0.25);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 20px;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .feat-card:hover .feat-icon {
+    background: rgba(245,196,0,0.18);
+    transform: scale(1.08);
+  }
+
+  .feat-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .feat-desc { font-size: 14px; color: var(--white-dim); line-height: 1.6; }
+
+  /* ── SPEED SECTION ── */
+  #speed {
+    background: var(--black2);
+    display: flex; align-items: center;
+    gap: 80px; max-width: none;
+  }
+  .speed-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    width: 100%;
+  }
+  .speed-vis {
+    position: relative;
+  }
+  .speed-ring {
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    position: relative;
+    margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .speed-ring::before {
+    content: '';
+    position: absolute; inset: -20px;
+    border-radius: 50%;
+    border: 1px solid rgba(245,196,0,0.08);
+    animation: spin-ring 8s linear infinite;
+  }
+  .speed-ring::after {
+    content: '';
+    position: absolute; inset: -40px;
+    border-radius: 50%;
+    border: 1px dashed rgba(245,196,0,0.05);
+    animation: spin-ring 12s linear infinite reverse;
+  }
+  @keyframes spin-ring { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+
+  .speed-center {
+    text-align: center; z-index: 2; position: relative;
+  }
+  .speed-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px; font-weight: 800;
+    color: var(--yellow);
+    line-height: 1;
+  }
+  .speed-unit { font-size: 14px; color: var(--white-dim); margin-top: 4px; }
+
+  .speed-orbit {
+    position: absolute;
+    width: 12px; height: 12px;
+    background: var(--yellow);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    margin-left: -6px; margin-top: -6px;
+    animation: orbit 3s linear infinite;
+    transform-origin: 0 0;
+    box-shadow: 0 0 12px var(--yellow);
+  }
+  .speed-orbit::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: rgba(245,196,0,0.2);
+  }
+  @keyframes orbit {
+    from { transform: rotate(0deg) translateX(140px); }
+    to   { transform: rotate(360deg) translateX(140px); }
+  }
+  .speed-orbit2 {
+    animation-duration: 5s;
+    animation-direction: reverse;
+    width: 8px; height: 8px;
+    margin-left: -4px; margin-top: -4px;
+    background: rgba(245,196,0,0.5);
+  }
+  .speed-orbit2::before { display: none; }
+
+  /* ── TABS SHOWCASE ── */
+  #tabs-section { background: var(--black); }
+  .tabs-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+  }
+  .tab-preview {
+    background: var(--black3);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative; overflow: hidden;
+  }
+  .tab-preview::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+  }
+
+  .tab-bar-demo {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .tab-demo-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--white-dim);
+    display: flex; align-items: center; gap: 6px;
+    cursor: none;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .tab-demo-item.active-tab {
+    background: rgba(245,196,0,0.12);
+    border-color: rgba(245,196,0,0.35);
+    color: var(--white);
+  }
+  .tab-demo-item:hover:not(.active-tab) {
+    background: rgba(255,255,255,0.07);
+  }
+  .tab-demo-favicon { font-size: 10px; }
+  .tab-demo-new {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    border: 1px dashed rgba(245,196,0,0.3);
+    color: var(--yellow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s; cursor: none;
+  }
+  .tab-demo-new:hover { background: rgba(245,196,0,0.1); }
+
+  .tab-content-demo {
+    background: var(--black2);
+    border-radius: 10px;
+    height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.04);
+    color: var(--white-dim);
+    font-size: 13px;
+  }
+
+  /* ── PRIVACY ── */
+  #privacy {
+    background: var(--black2);
+  }
+  .privacy-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+  }
+  .privacy-list { list-style: none; display: flex; flex-direction: column; gap: 20px; margin-top: 40px; }
+  .privacy-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px;
+    background: var(--black3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.3s;
+  }
+  .privacy-item:hover { border-color: rgba(245,196,0,0.35); }
+  .privacy-item-icon {
+    font-size: 20px; flex-shrink: 0;
+    width: 40px; height: 40px;
+    background: rgba(245,196,0,0.1);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .privacy-item-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .privacy-item-desc { font-size: 13px; color: var(--white-dim); line-height: 1.5; }
+
+  .perm-demo {
+    background: var(--black3);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative; overflow: hidden;
+  }
+  .perm-demo::before {
+    content: '';
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    background: radial-gradient(ellipse at top right, rgba(245,196,0,0.06), transparent 60%);
+  }
+  .perm-popup {
+    background: var(--black4);
+    border: 1px solid rgba(245,196,0,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    position: relative; z-index: 1;
+  }
+  .perm-popup-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 14px;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .perm-popup-origin { font-size: 12px; color: var(--yellow); font-family: 'DM Mono', monospace; }
+  .perm-popup-desc { font-size: 12px; color: var(--white-dim); margin: 10px 0 16px; line-height: 1.5; }
+  .perm-btns { display: flex; gap: 8px; }
+  .perm-btn {
+    flex: 1; padding: 8px;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+    border: none; cursor: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .perm-allow { background: var(--yellow); color: var(--black); }
+  .perm-deny { background: rgba(255,255,255,0.08); color: var(--white-dim); }
+
+  /* ── SHORTCUTS ── */
+  #shortcuts { background: var(--black); }
+  .shortcuts-inner { max-width: 1100px; margin: 0 auto; }
+  .shortcuts-header { text-align: center; margin-bottom: 64px; }
+  .shortcuts-header .section-desc { max-width: 500px; margin: 0 auto; }
+
+  .shortcuts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .shortcut-card {
+    background: var(--black2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex; align-items: center; gap: 16px;
+    transition: border-color 0.25s, background 0.25s;
+  }
+  .shortcut-card:hover {
+    border-color: rgba(245,196,0,0.35);
+    background: var(--black3);
+  }
+  .shortcut-keys {
+    display: flex; align-items: center; gap: 4px;
+    flex-shrink: 0;
+  }
+  .kbd {
+    background: var(--black4);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-bottom: 2px solid rgba(255,255,255,0.08);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--yellow);
+    min-width: 28px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .shortcut-label { font-size: 13px; color: var(--white-dim); }
+
+  /* ── DOWNLOAD ── */
+  #download {
+    background: var(--black2);
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .download-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(245,196,0,0.12), transparent 65%);
+    pointer-events: none;
+  }
+  .download-inner { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+  .download-inner h2 { font-size: clamp(40px, 6vw, 72px); }
+  .download-meta {
+    display: flex; align-items: center; justify-content: center;
+    gap: 24px; margin: 20px 0 48px;
+    font-size: 14px; color: var(--white-dim);
+    font-family: 'DM Mono', monospace;
+  }
+  .download-meta span { display: flex; align-items: center; gap: 6px; }
+  .download-actions { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .download-note { font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 8px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    border-top: 1px solid var(--border);
+    padding: 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  footer .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  footer .logo .bolt {
+    width: 26px; height: 26px;
+    background: var(--yellow);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  footer p { font-size: 13px; color: var(--white-dim); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: rgba(245,196,0,0.3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--yellow); }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .speed-inner, .tabs-inner, .privacy-inner { grid-template-columns: 1fr; gap: 48px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .hero-stat-row { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="bolt">⚡</div>
+    PikaSurf <span style="color:var(--yellow)">GX</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#speed">Performance</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+    <li><a href="#shortcuts">Shortcuts</a></li>
+    <li><a href="#download" class="nav-cta">Download Free</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-badge">
+    <span class="dot"></span>
+    Version 1.0.0 — Now Available
+  </div>
+
+  <h1>
+    The Browser<br>
+    <span class="yellow">Built</span> <span class="outline">Different</span>
+  </h1>
+
+  <p class="hero-sub">
+    PikaSurf GX is a blazing-fast Electron-based browser with real multi-tab management, smart permission controls, built-in download tracking, and a gorgeous new-tab experience — completely free.
+  </p>
+
+  <div class="hero-actions">
+    <a href="https://www.mediafire.com/file/hrxzprogg2f40dy/PikaSurf+GX+Setup+1.0.0.exe/file" target="_blank" rel="noopener" class="btn-primary">
+      ⬇ Download for Windows
+    </a>
+    <a href="#features" class="btn-secondary">
+      See Features →
+    </a>
+  </div>
+
+  <div class="hero-stat-row">
+    <div class="hero-stat">
+      <div class="num">9</div>
+      <div class="lbl">Keyboard shortcuts</div>
+    </div>
+    <div class="hero-stat-divider"></div>
+    <div class="hero-stat">
+      <div class="num">4</div>
+      <div class="lbl">Search engines</div>
+    </div>
+    <div class="hero-stat-divider"></div>
+    <div class="hero-stat">
+      <div class="num">2000</div>
+      <div class="lbl">History entries</div>
+    </div>
+    <div class="hero-stat-divider"></div>
+    <div class="hero-stat">
+      <div class="num">v1.0</div>
+      <div class="lbl">Current release</div>
+    </div>
+  </div>
+
+  <!-- Browser Mockup -->
+  <div class="mockup-wrap">
+    <div class="browser-mock">
+      <div class="mock-titlebar">
+        <div class="mock-dots">
+          <div class="mock-dot r"></div>
+          <div class="mock-dot y"></div>
+          <div class="mock-dot g"></div>
+        </div>
+        <div class="mock-tabs">
+          <div class="mock-tab active">
+            <div class="mock-tab-dot"></div> New Tab
+          </div>
+          <div class="mock-tab">🌐 wikipedia.org</div>
+          <div class="mock-tab">🎵 music.example</div>
+        </div>
+      </div>
+      <div class="mock-urlbar">
+        <div class="mock-nav-btns">
+          <div class="mock-nav-btn">←</div>
+          <div class="mock-nav-btn">→</div>
+          <div class="mock-nav-btn">↻</div>
+        </div>
+        <div class="mock-url-input">
+          <span class="mock-url-lock">🔒</span>
+          pikasurf://newtab
+        </div>
+      </div>
+      <div class="mock-content">
+        <div class="mock-bg-geo"></div>
+        <div class="mock-content-inner">
+          <div class="mock-greeting">Good Evening</div>
+          <div class="mock-date">Sunday, May 3, 2026</div>
+          <div class="mock-search">
+            <span style="font-size:16px">🔍</span>
+            <span>Search or enter a URL...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mockup-glow-edge"></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-header reveal">
+    <div class="section-label">What's Inside</div>
+    <h2>Every Feature<br><span style="color:var(--yellow)">You Actually Need</span></h2>
+    <p class="section-desc">Built from the ground up using Electron, PikaSurf GX ships with features pulled directly from the source code — no marketing fluff, just real functionality.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feat-card reveal">
+      <div class="feat-icon">📑</div>
+      <div class="feat-title">Full Multi-Tab Browsing</div>
+      <div class="feat-desc">Open unlimited tabs, drag to reorder them, and navigate with Ctrl+Tab. Each tab maintains its own zoom level, history, and favicon. Close tabs with Ctrl+W.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon">🔍</div>
+      <div class="feat-title">Smart URL Bar & Search</div>
+      <div class="feat-desc">Supports Google, Bing, DuckDuckGo, and Brave Search. Intelligent autocomplete pulls from your history. Detects URLs vs search queries automatically.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon">⬇</div>
+      <div class="feat-title">Built-in Download Manager</div>
+      <div class="feat-desc">Downloads appear in a live toast overlay with real-time progress bars. See received bytes, total size, percentage, and open the file folder with one click.</div>
+    </div>
+    <div class="feat-card reveal">
+      <div class="feat-icon">🕐</div>
+      <div class="feat-title">Grouped Browsing History</div>
+      <div class="feat-desc">Full searchable history grouped by Today, Yesterday, and date. Stores up to 2,000 entries. Clear all history or find any page in seconds.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon">🔒</div>
+      <div class="feat-title">Granular Permission Control</div>
+      <div class="feat-desc">Fine-grained permission dialogs for notifications, camera, microphone, location, clipboard, and MIDI. Remember your decisions per-origin or approve once.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon">🔎</div>
+      <div class="feat-title">Find In Page</div>
+      <div class="feat-desc">Press Ctrl+F to open the in-page search bar. Navigate through results with next/prev, see the count live (e.g. 3/17), and clear with Escape.</div>
+    </div>
+    <div class="feat-card reveal">
+      <div class="feat-icon">🌙</div>
+      <div class="feat-title">Dark & Light Themes</div>
+      <div class="feat-desc">Toggle dark mode from Settings. Your preference is persisted and applied on next launch — no flash of wrong theme thanks to localStorage caching.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-1">
+      <div class="feat-icon">🔬</div>
+      <div class="feat-title">DevTools Integration</div>
+      <div class="feat-desc">Press F12 or Ctrl+Shift+I to open developer tools for the active page. The DevTools button in the toolbar lights up when active.</div>
+    </div>
+    <div class="feat-card reveal reveal-delay-2">
+      <div class="feat-icon">🖱</div>
+      <div class="feat-title">Full Context Menu</div>
+      <div class="feat-desc">Right-click anywhere to open links in new tabs, copy link addresses, search selected text, save pages, view source, print, inspect elements, and zoom.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SPEED -->
+<section id="speed" style="padding: 120px 48px;">
+  <div class="speed-inner">
+    <div class="reveal">
+      <div class="section-label">Performance</div>
+      <h2>Hardware-<br><span style="color:var(--yellow)">Accelerated</span></h2>
+      <p class="section-desc" style="margin-bottom:32px">
+        PikaSurf GX has hardware acceleration enabled by default. The Electron engine — the same runtime behind VS Code and Slack — handles rendering at native speed.
+      </p>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:12px;">
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--white-dim)">
+          <span style="color:var(--yellow);font-size:16px">⚡</span> Hardware acceleration: enabled by default
+        </li>
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--white-dim)">
+          <span style="color:var(--yellow);font-size:16px">🔄</span> Per-tab zoom: 30% – 300% in smooth steps
+        </li>
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--white-dim)">
+          <span style="color:var(--yellow);font-size:16px">🧠</span> Single-instance lock prevents duplicate windows
+        </li>
+        <li style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--white-dim)">
+          <span style="color:var(--yellow);font-size:16px">🗂</span> Persistent session partition for saved logins
+        </li>
+      </ul>
+    </div>
+    <div class="speed-vis reveal reveal-delay-2">
+      <div class="speed-ring">
+        <div class="speed-orbit"></div>
+        <div class="speed-orbit speed-orbit2"></div>
+        <div class="speed-center">
+          <div class="speed-num" id="speed-counter">0</div>
+          <div class="speed-unit">ms launch time</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TABS -->
+<section id="tabs-section">
+  <div class="tabs-inner">
+    <div class="tab-preview reveal">
+      <div class="tab-bar-demo" id="tab-bar-demo">
+        <div class="tab-demo-item active-tab"><span class="tab-demo-favicon">⚡</span> New Tab</div>
+        <div class="tab-demo-item"><span class="tab-demo-favicon">🌐</span> GitHub</div>
+        <div class="tab-demo-item"><span class="tab-demo-favicon">🎵</span> Spotify</div>
+        <div class="tab-demo-item"><span class="tab-demo-favicon">📺</span> YouTube</div>
+        <div class="tab-demo-new">+</div>
+      </div>
+      <div class="tab-content-demo">
+        <span style="color:var(--yellow)">⚡</span>&nbsp; PikaSurf GX — New Tab
+      </div>
+      <div style="margin-top:12px; font-size:12px; color:var(--white-dim); font-family:'DM Mono',monospace; display:flex;gap:8px;">
+        <span style="color:var(--yellow)">Ctrl+T</span> New tab &nbsp;·&nbsp;
+        <span style="color:var(--yellow)">Ctrl+W</span> Close &nbsp;·&nbsp;
+        <span style="color:var(--yellow)">Ctrl+Tab</span> Cycle
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="section-label">Tab Management</div>
+      <h2>Tabs That<br><span style="color:var(--yellow)">Actually Work</span></h2>
+      <p class="section-desc">
+        Drag tabs to reorder them. Each tab tracks its own title, favicon, URL, and zoom level independently. Navigate between tabs with keyboard shortcuts. Open links in new tabs from the context menu.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section id="privacy">
+  <div class="privacy-inner">
+    <div class="reveal">
+      <div class="section-label">Privacy & Security</div>
+      <h2>You're In<br><span style="color:var(--yellow)">Control</span></h2>
+      <p class="section-desc">
+        PikaSurf GX gives you real control over what sites can access. Every permission request is surfaced to you — and you can remember your choice per-origin.
+      </p>
+      <ul class="privacy-list">
+        <li class="privacy-item">
+          <div class="privacy-item-icon">🔔</div>
+          <div>
+            <div class="privacy-item-title">Notification Control</div>
+            <div class="privacy-item-desc">Approve or block notification requests per site. Remember your choice so you're never asked twice.</div>
+          </div>
+        </li>
+        <li class="privacy-item">
+          <div class="privacy-item-icon">📍</div>
+          <div>
+            <div class="privacy-item-title">Location, Camera & Mic</div>
+            <div class="privacy-item-desc">Sites must request access. Hardware-level APIs like USB, NFC, and HID are silently denied — always.</div>
+          </div>
+        </li>
+        <li class="privacy-item">
+          <div class="privacy-item-icon">🍪</div>
+          <div>
+            <div class="privacy-item-title">Clear All Session Data</div>
+            <div class="privacy-item-desc">One button in Settings clears cookies, localStorage, caches, IndexedDB, WebSQL, and service workers instantly.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="perm-demo reveal reveal-delay-2">
+      <div class="perm-popup">
+        <div class="perm-popup-title">🔔 Show notifications</div>
+        <div class="perm-popup-origin">news.example.com</div>
+        <div class="perm-popup-desc">This site wants to send you notifications. You can block these at any time from Settings.</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <input type="checkbox" id="perm-remember-demo" style="accent-color:var(--yellow)">
+          <label for="perm-remember-demo" style="font-size:12px;color:var(--white-dim)">Remember for this site</label>
+        </div>
+        <div class="perm-btns">
+          <button class="perm-btn perm-allow">Allow</button>
+          <button class="perm-btn perm-deny">Block</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--white-dim);text-align:center;padding:8px;font-family:'DM Mono',monospace;">
+        permissions saved per origin · hardware APIs always denied
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHORTCUTS -->
+<section id="shortcuts">
+  <div class="shortcuts-inner">
+    <div class="shortcuts-header reveal">
+      <div class="section-label">Keyboard Shortcuts</div>
+      <h2>Power User<br><span style="color:var(--yellow)">Ready</span></h2>
+      <p class="section-desc">Every shortcut is wired directly into the app — not just documented, but actually implemented in the source code.</p>
+    </div>
+
+    <div class="shortcuts-grid">
+      <div class="shortcut-card reveal">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">T</span></div>
+        <div class="shortcut-label">New tab</div>
+      </div>
+      <div class="shortcut-card reveal reveal-delay-1">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">W</span></div>
+        <div class="shortcut-label">Close tab</div>
+      </div>
+      <div class="shortcut-card reveal reveal-delay-2">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">Tab</span></div>
+        <div class="shortcut-label">Next tab</div>
+      </div>
+      <div class="shortcut-card reveal">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">L</span></div>
+        <div class="shortcut-label">Focus URL bar</div>
+      </div>
+      <div class="shortcut-card reveal reveal-delay-1">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">R</span></div>
+        <div class="shortcut-label">Reload page</div>
+      </div>
+      <div class="shortcut-card reveal reveal-delay-2">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">F</span></div>
+        <div class="shortcut-label">Find in page</div>
+      </div>
+      <div class="shortcut-card reveal">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">H</span></div>
+        <div class="shortcut-label">History</div>
+      </div>
+      <div class="shortcut-card reveal reveal-delay-1">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">J</span></div>
+        <div class="shortcut-label">Downloads panel</div>
+      </div>
+      <div class="shortcut-card reveal reveal-delay-2">
+        <div class="shortcut-keys"><span class="kbd">F12</span></div>
+        <div class="shortcut-label">DevTools</div>
+      </div>
+      <div class="shortcut-card reveal">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">+</span></div>
+        <div class="shortcut-label">Zoom in</div>
+      </div>
+      <div class="shortcut-card reveal reveal-delay-1">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">−</span></div>
+        <div class="shortcut-label">Zoom out</div>
+      </div>
+      <div class="shortcut-card reveal reveal-delay-2">
+        <div class="shortcut-keys"><span class="kbd">Ctrl</span>+<span class="kbd">0</span></div>
+        <div class="shortcut-label">Reset zoom</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="download-glow"></div>
+  <div class="download-inner">
+    <div class="section-label" style="justify-content:center" class="reveal">Free Forever</div>
+    <h2 class="reveal">Get PikaSurf <span style="color:var(--yellow)">GX</span></h2>
+    <div class="download-meta reveal">
+      <span>⚡ Windows 10/11</span>
+      <span>📦 Electron v41</span>
+      <span>🆓 Completely Free</span>
+    </div>
+    <div class="download-actions reveal">
+      <a href="https://www.mediafire.com/file/hrxzprogg2f40dy/PikaSurf+GX+Setup+1.0.0.exe/file" target="_blank" rel="noopener" class="btn-primary" style="font-size:17px;padding:20px 48px;">
+        ⬇ &nbsp;Download PikaSurf GX Setup 1.0.0.exe
+      </a>
+      <p class="download-note">Windows installer · Free · No key required · No ads</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">
+    <div class="bolt">⚡</div>
+    PikaSurf GX
+  </div>
+  <p>© 2026 PikaSurf. Built with Electron v41.</p>
+</footer>
+
+<script>
+// ── Custom Cursor
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx = -100, my = -100, rx = -100, ry = -100;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+function animateCursor() {
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.querySelectorAll('a, button, .feat-card, .shortcut-card, .privacy-item, .tab-demo-item, .tab-demo-new').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(1.5)';
+    ring.style.transform   = 'translate(-50%, -50%) scale(1.4)';
+    ring.style.opacity     = '0.8';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+    ring.style.transform   = 'translate(-50%, -50%) scale(1)';
+    ring.style.opacity     = '0.5';
+  });
+});
+
+// ── Scroll Reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── Speed Counter
+let counted = false;
+const speedEl = document.getElementById('speed-counter');
+const speedObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !counted) {
+      counted = true;
+      let val = 0;
+      const target = 120;
+      const step = () => {
+        val += 4;
+        if (val > target) val = target;
+        speedEl.textContent = val;
+        if (val < target) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  });
+}, { threshold: 0.3 });
+if (speedEl) speedObserver.observe(speedEl);
+
+// ── Tab demo interactivity
+const tabBarDemo = document.getElementById('tab-bar-demo');
+if (tabBarDemo) {
+  tabBarDemo.querySelectorAll('.tab-demo-item').forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabBarDemo.querySelectorAll('.tab-demo-item').forEach(t => t.classList.remove('active-tab'));
+      tab.classList.add('active-tab');
+    });
+  });
+}
+
+// ── Smooth nav active state
+const sections = document.querySelectorAll('section[id], footer');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--yellow)' : '';
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
